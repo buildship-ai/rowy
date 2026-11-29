@@ -64,14 +64,19 @@ function LoadedRowsStatus() {
   if (tableNextPage.loading)
     return <StatusText>{loadingIcon}Loading more…</StatusText>;
 
+  const totalCount =
+    serverDocCount !== undefined
+      ? Math.max(serverDocCount, tableRows.length)
+      : undefined;
+
   return (
     <Tooltip title="Syncing with database in realtime" describeChild>
       <StatusText>
         <SyncIcon style={{ transform: "rotate(45deg)" }} />
         Loaded {!tableNextPage.available && "all "}
         {tableRows.length}
-        {serverDocCount !== undefined && ` of ${serverDocCount}`} row
-        {(serverDocCount ?? tableRows.length) !== 1 && "s"}
+        {totalCount !== undefined && ` of ${totalCount}`} row
+        {(totalCount ?? tableRows.length) !== 1 && "s"}
       </StatusText>
     </Tooltip>
   );
