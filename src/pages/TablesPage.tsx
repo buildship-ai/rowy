@@ -1,5 +1,5 @@
+import { useMemo } from "react";
 import { useAtom, useSetAtom } from "jotai";
-import { find, groupBy, sortBy } from "lodash-es";
 import { Link } from "react-router-dom";
 
 import {
@@ -27,6 +27,7 @@ import FloatingSearch from "@src/components/FloatingSearch";
 import SlideTransition from "@src/components/Modal/SlideTransition";
 import TableGrid from "@src/components/Tables/TableGrid";
 import TableList from "@src/components/Tables/TableList";
+import { buildTableSections } from "@src/components/Tables/tableTransition";
 import HomeWelcomePrompt from "@src/components/Tables/HomeWelcomePrompt";
 import EmptyState from "@src/components/EmptyState";
 
@@ -64,13 +65,17 @@ export default function TablesPage() {
     SEARCH_KEYS
   );
 
-  const favorites = Array.isArray(userSettings.favoriteTables)
-    ? userSettings.favoriteTables
-    : [];
-  const sections: Record<string, TableSettings[]> = {
-    Favorites: favorites.map((id) => find(results, { id })) as TableSettings[],
-    ...groupBy(sortBy(results, ["section", "name"]), "section"),
-  };
+  const favorites = useMemo(
+    () =>
+      Array.isArray(userSettings.favoriteTables)
+        ? userSettings.favoriteTables
+        : [],
+    [userSettings.favoriteTables]
+  );
+  const sections: Record<string, TableSettings[]> = useMemo(
+    () => buildTableSections(results, favorites),
+    [results, favorites]
+  );
 
   if (!Array.isArray(tables))
     throw new Error(
@@ -234,12 +239,14 @@ export default function TablesPage() {
           sections={sections}
           getLink={getLink}
           getActions={getActions}
+          isSearching={Boolean(query)}
         />
       ) : (
         <TableGrid
           sections={sections}
           getLink={getLink}
           getActions={getActions}
+          isSearching={Boolean(query)}
         />
       )}
 
