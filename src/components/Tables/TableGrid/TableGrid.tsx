@@ -5,6 +5,11 @@ import { Box, Grid, Collapse } from "@mui/material";
 import SectionHeading from "@src/components/SectionHeading";
 import TableCard from "./TableCard";
 import SlideTransition from "@src/components/Modal/SlideTransition";
+import {
+  getCollapseTransitionTimeout,
+  getSectionTransitionTimeout,
+  getTableItemTransitionTimeout,
+} from "@src/components/Tables/tableTransition";
 
 import { TableSettings } from "@src/types/table";
 
@@ -12,13 +17,16 @@ export interface ITableGridProps {
   sections: Record<string, TableSettings[]>;
   getLink: (table: TableSettings) => string;
   getActions?: (table: TableSettings) => React.ReactNode;
+  isSearching?: boolean;
 }
 
 export default function TableGrid({
   sections,
   getLink,
   getActions,
+  isSearching = false,
 }: ITableGridProps) {
+  const collapseTimeout = getCollapseTransitionTimeout(isSearching);
   return (
     <TransitionGroup>
       {Object.entries(sections).map(
@@ -31,7 +39,11 @@ export default function TableGrid({
                 <SlideTransition
                   key={table.id}
                   appear
-                  timeout={(sectionIndex + 1) * 100 + tableIndex * 50}
+                  timeout={getTableItemTransitionTimeout(
+                    sectionIndex,
+                    tableIndex,
+                    isSearching
+                  )}
                 >
                   <Grid item xs={12} sm={6} md={4} lg={3}>
                     <TableCard
@@ -48,12 +60,15 @@ export default function TableGrid({
           if (tableItems.length === 0) return null;
 
           return (
-            <Collapse key={sectionName}>
+            <Collapse key={sectionName} timeout={collapseTimeout}>
               <Box component="section" sx={{ mt: 4 }}>
                 <SlideTransition
                   key={"grid-section-" + sectionName}
                   in
-                  timeout={(sectionIndex + 1) * 100}
+                  timeout={getSectionTransitionTimeout(
+                    sectionIndex,
+                    isSearching
+                  )}
                 >
                   <SectionHeading sx={{ pl: 2, pr: 1.5 }}>
                     {sectionName}
